@@ -1,0 +1,27 @@
+[Unit]
+Description=dotkeeper embedded Syncthing instance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart="/usr/local/bin/dotkeeper" start
+Restart=on-failure
+RestartSec=10
+
+# Be invisible to the user. Same hardening as the packaged unit in
+# deploy/systemd/dotkeeper.service: dotkeeper runs in the background
+# and must never cause user-visible stutter, even on weak hardware
+# under load. (Installs via dotkeeper init generate this unit
+# directly, so the directives must live here too — not only in the
+# packaged file.)
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=10
+IOWeight=10
+MemoryHigh=512M
+MemoryMax=1G
+TasksMax=256
+
+[Install]
+WantedBy=default.target

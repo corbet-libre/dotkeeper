@@ -1,0 +1,16 @@
+schema = 1
+project = "dotkeeper"
+
+# Existing declared Go and noassets contract preserved. Multipeer containers, fuzz, security analysis and native publication remain distinct gates.
+
+[checks.test]
+kind = "commands"
+commands = [["env", "GIT_AUTHOR_NAME=CI", "GIT_AUTHOR_EMAIL=ci@dotkeeper.dev", "GIT_COMMITTER_NAME=CI", "GIT_COMMITTER_EMAIL=ci@dotkeeper.dev", "go", "test", "-tags", "noassets", "./..."]]
+
+[checks.build]
+kind = "commands"
+commands = [["make", "build"]]
+
+[checks.vet]
+kind = "commands"
+commands = [["go", "vet", "-tags", "noassets", "./..."]]

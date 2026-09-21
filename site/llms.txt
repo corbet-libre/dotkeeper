@@ -1,0 +1,24 @@
+# dotkeeper
+
+> dotkeeper is a single Go binary for real-time peer-to-peer sync of code, dotfiles, and notes, with automatic git history for rollback. It embeds Syncthing, needs no central server or cloud account, and reconciles each machine to declarative TOML configuration.
+
+dotkeeper is an end-user command-line application, not a Go library API. Start with the README for installation and operation; use the architecture and contributor documents for implementation work.
+
+## Start here
+
+- [README](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/README.md): Product scope, installation, quick start, command reference, and current release-line status.
+- [Architecture](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/docs/architecture.md): Reconciler model, state ownership, discovery, and contributor map.
+- [Project documentation](https://dotkeeper.corbet.ch/docs): Human-facing product explanation and configuration examples.
+
+## Contributing
+
+- [Agent quick reference](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/AGENTS.md): Build constraints, repository map, required checks, and change discipline.
+- [Contribution guide](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/CONTRIBUTING.md): Authoritative development, test, pull-request, commit, and release policy.
+- [Architecture decision records](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/docs/adr/README.md): Index of durable design decisions and their status.
+- [Security policy](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/SECURITY.md): Supported versions and private vulnerability-reporting channel.
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/corbet-foss/dotkeeper/main/CHANGELOG.md): Versioned user-visible, packaging, and security changes.
+- [Releases](https://github.com/corbet-foss/dotkeeper/releases): Versioned source tags and downloadable artifacts.
+- [Go package index](https://pkg.go.dev/github.com/corbet-foss/dotkeeper): Module and package documentation generated from the source tree.

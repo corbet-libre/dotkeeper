@@ -1,0 +1,32 @@
+name: dotkeeper
+arch: ${NFPM_ARCH}
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: Julian Corbet
+description: P2P repo sync with git history — embedded Syncthing + git auto-sync
+homepage: https://github.com/corbet-foss/dotkeeper
+license: LGPL-3.0-only WITH LGPL-3.0-linking-exception
+vendor: Julian Corbet
+
+depends:
+  - git
+
+contents:
+  - src: dotkeeper
+    dst: /usr/bin/dotkeeper
+
+  - src: deploy/systemd/dotkeeper.service
+    dst: /usr/lib/systemd/user/dotkeeper.service
+
+  - src: docs/examples/repo-config.toml
+    dst: /usr/share/doc/dotkeeper/repo-config.toml
+
+  - src: README.md
+    dst: /usr/share/doc/dotkeeper/README.md
+
+  - src: LICENSE
+    dst: /usr/share/licenses/dotkeeper/LICENSE
+
+rpm:
+  group: Applications/System

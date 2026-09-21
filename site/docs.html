@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation &mdash; dotkeeper</title>
+  <meta name="description" content="dotkeeper documentation: architecture, commands, configuration, platform support, and comparison to alternatives.">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://dotkeeper.corbet.ch/docs">
+  <meta property="og:title" content="dotkeeper documentation">
+  <meta property="og:description" content="dotkeeper documentation: architecture, commands, configuration, platform support, and comparison to alternatives.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dotkeeper.corbet.ch/docs">
+  <meta property="og:image" content="https://dotkeeper.corbet.ch/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="dotkeeper wordmark with a three-peer mesh symbol on a dark background">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dotkeeper.corbet.ch/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="https://v1.foss.design.corbet.ch/assets/base.css">
+  <link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">dotkeeper</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="https://github.com/corbet-foss/dotkeeper">GitHub</a>
+    <a href="https://github.com/corbet-foss/dotkeeper/releases" class="btn-nav">Download</a>
+  </div>
+</nav>
+
+<div class="docs-content">
+
+<h1>Documentation</h1>
+<p>Everything you need to know about running dotkeeper.</p>
+
+<!-- WHY -->
+<div class="docs-section">
+  <h2>Why dotkeeper?</h2>
+  <p>If you work on multiple machines, you know the friction: code edited on the laptop but not pushed, config files that drift, dotfiles that only exist on one machine. You can solve pieces of this with git, Syncthing, or cloud sync &mdash; but each has gaps.</p>
+  <p>dotkeeper combines Syncthing's real-time P2P sync with git's versioned history into a single tool. Files sync instantly between machines. Git auto-commits on a schedule so nothing is ever lost.</p>
+
+  <h3>Compared to alternatives</h3>
+  <table class="comp-table">
+    <thead>
+      <tr><th></th><th>Without dotkeeper</th><th>With dotkeeper</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Git alone</strong></td><td>Must remember to commit and push. Uncommitted work doesn't sync.</td><td>All files sync instantly. Git runs on autopilot.</td></tr>
+      <tr><td><strong>Syncthing alone</strong></td><td>No version history. Deletions propagate everywhere.</td><td>Git history for every change. Roll back anytime.</td></tr>
+      <tr><td><strong>Cloud sync</strong></td><td>Third-party server. File locking. No git. Costs money.</td><td>Peer-to-peer. No accounts. Free forever.</td></tr>
+      <tr><td><strong>rsync / Unison</strong></td><td>Manual or cron-only. No real-time. No history.</td><td>Real-time sync + scheduled versioned backup.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="docs-section">
+  <h2>Architecture</h2>
+  <p>dotkeeper embeds the Syncthing library as a Go dependency. The entire sync engine compiles into a single binary &mdash; no separate Syncthing installation needed.</p>
+
+  <h3>Multi-transport routing (v1.0+)</h3>
+  <p>Three ways to move a change between peers coexist:</p>
+  <ul>
+    <li><strong>Syncthing</strong> — universal fallback. Real-time bidirectional file sync over the open Syncthing mesh.</li>
+    <li><strong>GitSSH</strong> — direct <code>git push</code> over SSH (Tailscale-resolved by default). Lowest setup latency for small commits.</li>
+    <li><strong>Mutagen</strong> — sync sessions over SSH. Fastest for small-file workloads when <code>mutagen</code> is on <code>PATH</code> (detect-and-fallback; no setup needed).</li>
+  </ul>
+  <p>A cost model picks per change. It starts with sensible priors per transport family, learns from every observed transfer, and (since v1.1.22) actively benchmarks idle <code>(transport, peer, repo)</code> tuples in the background so the model self-tunes even for repos that rarely change.</p>
+
+  <h3>Subscriptions (v1.2+)</h3>
+  <p>A folder's identity is its <strong>canonical git remote URL</strong>. Every URL syntax for the same upstream repo collapses to one identity: HTTPS, SCP-style <code>git@host:path</code>, and <code>ssh://</code> all yield <code>github.com/foo/rag</code>.</p>
+  <p>On a fresh machine, <code>dotkeeper offers</code> shows what peers are advertising. <code>dotkeeper subscribe github.com/foo/rag</code> declares the local intent. Reconcile matches, provisions the path, and Syncthing's BEP gossip seeds the working tree from the peer. One command per repo &mdash; no manual <code>git clone</code> + <code>track</code> dance.</p>
+  <p>Declarative subscriptions live in <code>machine.toml</code>'s <code>[[subscribe]]</code> sections (Nix-friendly). Imperative ones live in <code>state.toml</code> via the CLI. The reconciler merges both sources; declarative wins on conflict.</p>
+
+  <h3>Dual sync strategy</h3>
+  <ul>
+    <li><strong>Working-tree sync</strong> (Syncthing / Mutagen) handles instant, bidirectional file sync. Edits propagate in seconds.</li>
+    <li><strong>Git</strong> handles versioned history and remote backup. Auto-commits run on a configurable schedule (hourly, daily, weekly), staggered per machine via slot offsets so pushes never collide.</li>
+  </ul>
+
+  <h3>Isolated ports</h3>
+  <table>
+    <thead><tr><th>Port</th><th>Protocol</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>18384</code></td><td>HTTP</td><td>REST API (loopback only)</td></tr>
+      <tr><td><code>12000</code></td><td>TCP</td><td>Syncthing file sync</td></tr>
+      <tr><td><code>11027</code></td><td>UDP</td><td>Local discovery</td></tr>
+    </tbody>
+  </table>
+  <p>These are separate from Syncthing's default ports (8384, 22000, 21027), so dotkeeper never interferes with an existing Syncthing installation.</p>
+
+  <h3>Three config files</h3>
+  <table>
+    <thead><tr><th>File</th><th>Location</th><th>Purpose</th><th>Synced?</th></tr></thead>
+    <tbody>
+      <tr><td><code>machine.toml</code></td><td><code>~/.config/dotkeeper/</code></td><td>Declarative local config: name, slot, peers, defaults, scan roots</td><td>Never</td></tr>
+      <tr><td><code>state.toml</code></td><td><code>~/.local/state/dotkeeper/</code></td><td>Tool-owned runtime state: Syncthing identity cache, learned peers, tracked overrides</td><td>Never</td></tr>
+      <tr><td><code>.dotkeeper.toml</code></td><td>Each local managed repo copy</td><td>Per-repo desired state. v1.2+ adds a <code>[git]</code> section with the canonical remote URL — the load-bearing identity for subscriptions.</td><td>Never</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- COMMANDS -->
+<div class="docs-section">
+  <h2>Commands</h2>
+
+  <h3>Setup</h3>
+  <table>
+    <tbody>
+      <tr><td><code>dotkeeper init</code></td><td>Initialize this machine. Creates runtime state and Syncthing identity. Flags: <code>--name</code>, <code>--slot</code>, <code>--force</code>, <code>--no-service</code>.</td></tr>
+      <tr><td><code>dotkeeper identity</code></td><td>Print this machine's name and Syncthing device ID.</td></tr>
+      <tr><td><code>dotkeeper peer add/list/remove</code></td><td>Manage imperative peers in <code>state.toml</code>. Declarative peers can live in <code>machine.toml</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Repos</h3>
+  <table>
+    <tbody>
+      <tr><td><code>dotkeeper reconcile</code></td><td>Run one reconcile pass and apply the plan.</td></tr>
+      <tr><td><code>dotkeeper track &lt;path&gt;</code></td><td>Bootstrap local <code>.dotkeeper.toml</code>, write local excludes, and register a git repo. v1.2+ populates <code>[git]</code> with the canonical remote URL automatically.</td></tr>
+      <tr><td><code>dotkeeper untrack &lt;path&gt;</code></td><td>Remove an out-of-root tracked override.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Subscriptions (v1.2+)</h3>
+  <table>
+    <tbody>
+      <tr><td><code>dotkeeper subscribe &lt;git-url&gt;</code></td><td>Declare this machine wants the named repo from any peer offering it. Any URL form (HTTPS / SCP / <code>ssh://</code>) is normalised. Flags: <code>--name NAME</code> for non-git folders, <code>--path</code> to override the mirror-convention default.</td></tr>
+      <tr><td><code>dotkeeper unsubscribe &lt;git-url-or-name&gt;</code></td><td>Remove an imperative subscription from <code>state.toml</code>. Declarative entries in <code>machine.toml</code> must be edited there.</td></tr>
+      <tr><td><code>dotkeeper subscriptions list</code></td><td>Show the merged subscription list (declarative + imperative) with a SOURCE column.</td></tr>
+      <tr><td><code>dotkeeper offers</code></td><td>List folders peers are advertising that this machine could subscribe to. Output includes a shell-paste-ready <code>dotkeeper subscribe …</code> action column.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Multi-transport (v1.0+)</h3>
+  <table>
+    <tbody>
+      <tr><td><code>dotkeeper transport list</code></td><td>List configured transports and their <code>Available()</code> state.</td></tr>
+      <tr><td><code>dotkeeper transport status [peer]</code></td><td>Per-peer reachability + cross-repo cost-model parameters (probe RTT, learned setup-ms, learned MB/s, effective sample count).</td></tr>
+      <tr><td><code>dotkeeper transport repos</code></td><td>Per-(transport, peer, repo) cost-model predictions with PRED@1KB / PRED@1MB columns. Supports <code>--peer</code> and <code>--transport</code> filters.</td></tr>
+      <tr><td><code>dotkeeper bench-now [--folder=PATH]</code></td><td>Operator-triggered transport benchmark. Runs one 64 KB probe per (synchronous transport, peer) pair, records observations in the cost model.</td></tr>
+      <tr><td><code>dotkeeper bare-init</code></td><td>Configure peer-side git repos for direct <code>git push</code> (sets <code>receive.denyCurrentBranch=updateInstead</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Service</h3>
+  <table>
+    <tbody>
+      <tr><td><code>dotkeeper start</code></td><td>Run embedded Syncthing and the reconcile daemon in the foreground.</td></tr>
+      <tr><td><code>dotkeeper status</code></td><td>Show machine info, Syncthing status, repos, peers, and pending work.</td></tr>
+      <tr><td><code>dotkeeper health</code></td><td>Operational dashboard. Flags: <code>--explain</code> for guidance on warning kinds, <code>--watch=DURATION</code> for tmux-pane mode, <code>--json</code> for machine-readable output.</td></tr>
+      <tr><td><code>dotkeeper doctor</code></td><td>Run self-diagnostic checks; use <code>--json</code> for machine-readable output.</td></tr>
+      <tr><td><code>dotkeeper version</code></td><td>Print version and commit.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- QUICK START -->
+<div class="docs-section">
+  <h2>Quick start</h2>
+
+  <h3>First machine</h3>
+  <pre><code>dotkeeper init --name laptop --slot 0
+dotkeeper identity
+$EDITOR ~/.config/dotkeeper/machine.toml</code></pre>
+
+  <h3>Second machine</h3>
+  <pre><code># Put the first machine's device ID in machine.toml, or:
+dotkeeper peer add laptop KFZZ7TP-GH5OLNL-WNSTHWQ-...
+dotkeeper reconcile</code></pre>
+  <p>Each machine keeps its own <code>machine.toml</code>. Home Manager, a flake activation script, or your own bootstrap script can generate it.</p>
+
+  <h3>Adding repos on the first machine</h3>
+  <pre><code># Repos under scan roots get a local .dotkeeper.toml via track.
+# v1.2+ also discovers the git origin URL and stores its canonical form.
+dotkeeper track ~/Documents/GitHub/new-project
+
+# For repos outside scan roots:
+dotkeeper track ~/src/special-project
+dotkeeper reconcile</code></pre>
+
+  <h3>Adding repos on a fresh machine (v1.2+)</h3>
+  <pre><code># See what peers are offering you:
+dotkeeper offers
+
+# Subscribe by canonical git URL — any URL syntax works:
+dotkeeper subscribe github.com/foo/repo
+dotkeeper subscribe git@github.com:foo/repo.git
+dotkeeper subscribe https://github.com/foo/repo
+
+# Custom local path:
+dotkeeper subscribe github.com/foo/repo --path=~/code/repo
+
+# Reconcile picks it up (or wait for the next tick):
+dotkeeper reconcile</code></pre>
+  <p>Reconcile creates the local path, writes a <code>.dotkeeper.toml</code> stub, and adds the folder to Syncthing with the offering peer in share-with. BEP gossip seeds the working tree from the peer. Subscriptions can also be declared in <code>machine.toml</code>:</p>
+  <pre><code>[[subscribe]]
+canonical = "github.com/foo/repo"
+# path = "..."  optional; defaults to &lt;first scan_root&gt;/&lt;basename&gt;</code></pre>
+
+  <h3>Nix / Home Manager denylist</h3>
+  <p>For declarative setups, keep dotkeeper generic and put private topology in your own flake. Scan a few roots, generate local <code>.dotkeeper.toml</code> files for discovered Git repos, and list only the paths that must not sync.</p>
+  <pre><code>{
+  scanRoots = [
+    "~/Documents/GitHub"
+    "~/.config"
+  ];
+
+  dontSync = {
+    all = [
+      "~/Documents/GitHub/dotkeeper"
+      "~/Documents/GitHub/archive"
+      "~/Documents/GitHub/example-rag/workspace"
+    ];
+
+    laptop = [
+      "~/Documents/GitHub/video-renderer"
+    ];
+  };
+}</code></pre>
+  <p>Whole denied repos stay unmanaged on that machine. Denied paths inside a managed repo become <code>[sync].ignore</code> patterns, so generated data can stay local while the repo itself still syncs.</p>
+</div>
+
+<!-- PLATFORMS -->
+<div class="docs-section">
+  <h2>Platform support</h2>
+  <table>
+    <thead><tr><th>OS</th><th>Architectures</th><th>Service manager</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Linux</strong></td><td>amd64, arm64, armv7, 386, riscv64, ppc64le, s390x</td><td>systemd or cron</td></tr>
+      <tr><td><strong>macOS</strong></td><td>amd64, arm64 (Apple Silicon)</td><td>launchd</td></tr>
+      <tr><td><strong>Windows</strong></td><td>amd64, arm64, 386</td><td>Task Scheduler</td></tr>
+      <tr><td><strong>FreeBSD</strong></td><td>amd64, arm64</td><td>cron</td></tr>
+      <tr><td><strong>OpenBSD</strong></td><td>amd64, arm64</td><td>cron</td></tr>
+      <tr><td><strong>NetBSD</strong></td><td>amd64, arm64</td><td>cron</td></tr>
+    </tbody>
+  </table>
+  <p>Pre-built binaries and packages (.deb, .rpm, .apk, .pkg.tar.zst) are available for Linux architectures in every release.</p>
+</div>
+
+<!-- GIT TIMER -->
+<div class="docs-section">
+  <h2>Git timer configuration</h2>
+  <p>The default git backup schedule is set in <code>machine.toml</code>, with per-repo overrides in local <code>.dotkeeper.toml</code>:</p>
+  <pre><code>default_git_interval = "daily"       # hourly, daily, weekly, monthly, 2h, 6h, 12h
+default_slot_offset_minutes = 5      # minutes between each machine's backup slot</code></pre>
+  <p>Each machine gets a <strong>slot number</strong> (set during init). The timer fires at <code>base_time + (slot * offset)</code>. With slot offset 5 and daily interval:</p>
+  <ul>
+    <li>Machine 0 (slot 0): 02:00</li>
+    <li>Machine 1 (slot 1): 02:05</li>
+    <li>Machine 2 (slot 2): 02:10</li>
+  </ul>
+  <p>This prevents simultaneous pushes to the same git remote.</p>
+</div>
+
+<!-- IGNORE PATTERNS -->
+<div class="docs-section">
+  <h2>Ignore patterns</h2>
+  <p>dotkeeper auto-generates <code>.stignore</code> files with sensible defaults. These are Syncthing ignore patterns &mdash; they control what Syncthing syncs, not what git tracks.</p>
+  <p>Default patterns include:</p>
+<pre><code>.git
+.dotkeeper.toml
+dotkeeper.toml
+.stignore
+.dkfolder
+.stfolder
+.syncthing.*.tmp
+*.sync-conflict-*
+node_modules
+__pycache__
+*.pyc
+*.o, *.so, *.dylib, *.exe, *.dll
+*.sqlite3, *.sqlite3-journal
+.DS_Store, Thumbs.db, desktop.ini
+target/, dist/, build/
+.idea/, .vscode/ (volatile state only)</code></pre>
+  <p>Customize per repo by editing the <code>[sync].ignore</code> list in local <code>.dotkeeper.toml</code>.</p>
+</div>
+
+<!-- SECURITY -->
+<div class="docs-section">
+  <h2>Security</h2>
+  <ul>
+    <li><strong>machine.toml</strong> and <strong>state.toml</strong> are created with <code>0600</code> permissions</li>
+    <li><strong>config.xml</strong> (Syncthing, contains API key) is <code>0600</code></li>
+    <li>Config and data directories are <code>0700</code></li>
+    <li>The Syncthing API listens on <code>127.0.0.1</code> only, authenticated via API key</li>
+    <li>No telemetry, no crash reporting, no usage statistics</li>
+    <li>PID files are validated against injection (regex: <code>^\d+$</code>)</li>
+    <li>All GitHub Actions are pinned by commit SHA</li>
+  </ul>
+  <p>Report vulnerabilities through GitHub's <a href="https://github.com/corbet-foss/dotkeeper/security/advisories/new">private security advisory form</a>. See <a href="https://github.com/corbet-foss/dotkeeper/blob/main/SECURITY.md">SECURITY.md</a> for the full policy.</p>
+</div>
+
+<!-- CONTRIBUTING -->
+<div class="docs-section">
+  <h2>Contributing</h2>
+  <p>dotkeeper is LGPL-3.0-only WITH LGPL-3.0-linking-exception licensed. Contributions are welcome.</p>
+  <pre><code>git clone https://github.com/corbet-foss/dotkeeper
+cd dotkeeper
+make test         # unit, integration, e2e, fuzz
+make build        # build the binary</code></pre>
+  <p>The test suite includes unit tests, fuzz targets, golden file tests, adversarial input tests, concurrent sync tests, CLI smoke tests, and error injection tests. See <a href="https://github.com/corbet-foss/dotkeeper/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for the full guide.</p>
+</div>
+
+</div><!-- /docs-content -->
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="https://github.com/corbet-foss/dotkeeper">Source</a>
+      <a href="https://github.com/corbet-foss/dotkeeper/releases">Releases</a>
+      <a href="https://github.com/corbet-foss/dotkeeper/issues">Issues</a>
+    </div>
+    <p>
+      <a href="https://github.com/corbet-foss/dotkeeper/blob/main/LICENSE">LGPL-3.0-only WITH LGPL-3.0-linking-exception</a> &middot;
+      <a href="https://github.com/julian-corbet">Julian Corbet</a> &middot;
+      Powered by <a href="https://syncthing.net">Syncthing</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

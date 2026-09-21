@@ -1,0 +1,59 @@
+# Contributor: Julian Corbet <julian-corbet@users.noreply.github.com>
+# Maintainer: Julian Corbet <julian-corbet@users.noreply.github.com>
+pkgname=dotkeeper
+pkgver=0.0.0
+pkgrel=0
+pkgdesc="P2P repo sync with git history — embedded Syncthing + git auto-sync"
+url="https://github.com/corbet-foss/dotkeeper"
+arch="all"
+license="LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+depends="git"
+makedepends="go"
+subpackages="$pkgname-doc"
+# net: Go modules are downloaded during the build.
+# !check: the complete test tier includes a Docker-backed multipeer suite.
+# !strip: build() already strips the static Go binary.
+options="net !check !strip"
+source="$pkgname-$pkgver.tar.gz::https://github.com/corbet-foss/dotkeeper/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+# Go module + build caches in $srcdir so abuild's tmpfs handles them.
+export GOPATH="$srcdir/go"
+export GOCACHE="$srcdir/gocache"
+# Pure-Go build — Alpine's musl shouldn't matter, but CGO=0 makes that
+# guarantee explicit. Same flags as the GitHub release pipeline.
+export CGO_ENABLED=0
+
+build() {
+	# Inject version + commit at build time. pkgver is the canonical
+	# version string; the short commit comes from the tag the source
+	# tarball was produced from (we don't have it here, so use the
+	# version slug instead — diagnostically meaningful, no random
+	# bytes leaked).
+	go build \
+		-tags noassets \
+		-ldflags="-s -w -X main.version=$pkgver -X main.commit=alpine-$pkgver" \
+		-o dotkeeper \
+		./cmd/dotkeeper
+}
+
+# Runnable unit-test subset for package maintainers. The complete project test
+# tier also includes a Docker-backed multipeer suite, so package builds declare
+# !check above rather than presenting this subset as the complete test gate.
+check() {
+	go test -tags noassets -short ./...
+}
+
+package() {
+	install -Dm755 dotkeeper "$pkgdir"/usr/bin/dotkeeper
+	install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+	install -Dm644 README.md "$pkgdir"/usr/share/doc/$pkgname/README.md
+	install -Dm644 docs/examples/repo-config.toml \
+		"$pkgdir"/usr/share/doc/$pkgname/repo-config.toml
+}
+
+# sha512sums is left for `abuild checksum` to populate at build time.
+# The GitHub Actions workflow at .github/workflows/alpine.yml regenerates
+# this on each release; for a manual `abuild -r` run, the maintainer
+# does it themselves after editing pkgver.
+sha512sums=""
