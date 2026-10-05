@@ -1,0 +1,33 @@
+# ccid cached on dotkeeper: the manifest's checks run through moon with the shared remote cache.
+# moon, proto and git come from the host Nix store; Go from proto (.prototools); ccid is the pinned build.
+when:
+  - event: manual
+labels:
+  backend: local
+variables:
+  CCID_JOB_REQUEST: {default: ""}
+  CI_TOOL_ARCHIVE: {default: ""}
+  CI_TOOL_SHA256: {default: ""}
+  CI_TOOL_BINARY: {default: ""}
+  CI_TOOL_BINARY_SHA256: {default: ""}
+  CI_REPOSITORY_URL: {default: ""}
+  SOURCE_ARCHIVE: {default: ""}
+  SOURCE_SHA256: {default: ""}
+  CI_MIN_AVAILABLE_MB: {default: "8192"}
+  CI_MEMORY_MB: {default: "8192"}
+  CI_MEMORY_PER_JOB_MB: {default: "2048"}
+skip_clone: true
+steps:
+  - name: ccid-cached
+    image: bash
+    environment:
+      CCID_REVISION: '50f2369c82d6927f680459c961cfdfba519a4e8f'
+    commands:
+      - |
+        set -eu
+        printf '%s  %s\n' "$CI_TOOL_BINARY_SHA256" "$CI_TOOL_BINARY" | sha256sum --check --strict
+        test "$("$CI_TOOL_BINARY" source-revision)" = "$CCID_REVISION"
+        request_file=$(mktemp)
+        trap 'rm -f -- "$request_file"' EXIT
+        printf '%s\n' "$CCID_JOB_REQUEST" > "$request_file"
+        "$CI_TOOL_BINARY" execute-job --request "$request_file"

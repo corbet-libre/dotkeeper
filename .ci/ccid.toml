@@ -5,12 +5,64 @@ project = "dotkeeper"
 
 [checks.test]
 kind = "commands"
+cache_inputs = ["cmd/**", "internal/**", "tests/**", "go.mod", "go.sum", "Makefile", ".prototools", ".ci/**"]
 commands = [["env", "GIT_AUTHOR_NAME=CI", "GIT_AUTHOR_EMAIL=ci@dotkeeper.dev", "GIT_COMMITTER_NAME=CI", "GIT_COMMITTER_EMAIL=ci@dotkeeper.dev", "go", "test", "-tags", "noassets", "./..."]]
+cache_tools = [["go", "version"], ["git", "--version"]]
+cache_env = ["CGO_ENABLED", "GOFLAGS", "GOMAXPROCS"]
+
+[checks.coverage]
+kind = "commands"
+cache_inputs = ["cmd/**", "internal/**", "tests/**", "go.mod", "go.sum", "Makefile", ".prototools", ".ci/**"]
+commands = [["env", "GIT_AUTHOR_NAME=CI", "GIT_AUTHOR_EMAIL=ci@dotkeeper.dev", "GIT_COMMITTER_NAME=CI", "GIT_COMMITTER_EMAIL=ci@dotkeeper.dev", "go", "test", "-tags", "noassets", "-covermode", "atomic", "-coverprofile", "coverage.out", "./..."]]
+cache_tools = [["go", "version"], ["git", "--version"]]
+cache_env = ["CGO_ENABLED", "GOFLAGS", "GOMAXPROCS"]
+cache_outputs = ["coverage.out"]
 
 [checks.build]
 kind = "commands"
+cache_inputs = ["cmd/**", "internal/**", "tests/**", "go.mod", "go.sum", "Makefile", ".prototools", ".ci/**"]
 commands = [["make", "build"]]
+cache_tools = [["go", "version"], ["git", "--version"]]
+cache_env = ["CGO_ENABLED", "GOFLAGS"]
+cache_commit = true
+cache_outputs = ["dotkeeper"]
 
 [checks.vet]
 kind = "commands"
+cache_inputs = ["cmd/**", "internal/**", "tests/**", "go.mod", "go.sum", "Makefile", ".prototools", ".ci/**"]
 commands = [["go", "vet", "-tags", "noassets", "./..."]]
+cache_tools = [["go", "version"]]
+cache_env = ["CGO_ENABLED", "GOFLAGS"]
+
+# Compilation gate without release/version metadata; safe across equal content.
+[checks.build-content]
+kind = "commands"
+cache_inputs = ["cmd/**", "internal/**", "tests/**", "go.mod", "go.sum", "Makefile", ".prototools", ".ci/**"]
+commands = [["make", "build", "VERSION=", "COMMIT=", "BINARY=dotkeeper-check"]]
+cache_tools = [["go", "version"], ["git", "--version"], ["make", "--version"]]
+cache_env = ["CGO_ENABLED", "GOFLAGS"]
+cache_outputs = ["dotkeeper-check"]
+
+[jobs.verify-content]
+scheduler = "crow"
+checks = ["vet", "test", "build-content"]
+workflow = "ccid-cached"
+command = ["bash", ".ci/run-cached.sh"]
+
+[jobs.verify-cache-contract]
+scheduler = "crow"
+checks = ["vet", "test", "build-content", "build"]
+workflow = "ccid-cached"
+command = ["bash", ".ci/run-cached.sh"]
+
+[jobs.verify]
+scheduler = "crow"
+checks = ["vet", "test", "build"]
+workflow = "ccid-cached"
+command = ["bash", ".ci/run-cached.sh"]
+
+[jobs.verify-coverage]
+scheduler = "crow"
+checks = ["vet", "coverage", "build"]
+workflow = "ccid-cached"
+command = ["bash", ".ci/run-cached.sh"]

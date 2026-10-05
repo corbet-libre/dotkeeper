@@ -17,13 +17,7 @@ func TestE2EInitStatus(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(tmp, "config"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(tmp, "data"))
 
-	// Build the binary
-	binary := filepath.Join(tmp, "dotkeeper")
-	build := exec.Command("go", "build", "-tags", "noassets", "-o", binary, "./cmd/dotkeeper")
-	build.Dir = findRepoRoot(t)
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build failed: %v\n%s", err, out)
-	}
+	binary := buildTestBinary(t)
 
 	// Init
 	cmd := exec.Command(binary, "init", "--name", "test-machine", "--slot", "0", "--no-service")
@@ -66,12 +60,7 @@ func TestE2EInitStatus(t *testing.T) {
 func TestE2EReconcileWithTrackedRepo(t *testing.T) {
 	tmp := t.TempDir()
 
-	binary := filepath.Join(tmp, "dotkeeper")
-	build := exec.Command("go", "build", "-tags", "noassets", "-o", binary, "./cmd/dotkeeper")
-	build.Dir = findRepoRoot(t)
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build failed: %v\n%s", err, out)
-	}
+	binary := buildTestBinary(t)
 
 	// Write a v2 machine.toml with empty scan roots.
 	writeMinimalMachineV2(t, tmp, "test-machine")

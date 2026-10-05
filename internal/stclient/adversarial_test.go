@@ -184,10 +184,17 @@ func TestAddOrUpdateFolderMergesExisting(t *testing.T) {
 
 // TestClientTimeout verifies the client doesn't hang on slow servers.
 func TestClientTimeout(t *testing.T) {
+	release := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(10 * time.Second) // simulate hang
+		// Stay blocked until the client times out. Server.Close must not wait
+		// for a fixed sleep after the timeout has already been observed.
+		select {
+		case <-r.Context().Done():
+		case <-release:
+		}
 	}))
 	defer server.Close()
+	defer close(release)
 
 	client := &Client{
 		baseURL: server.URL,

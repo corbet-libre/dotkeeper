@@ -28,3 +28,6 @@ coverage.html
 # moon
 .moon/cache
 .moon/docker
+
+# Content-only CI compilation output
+/dotkeeper-check

@@ -51,7 +51,7 @@ var scpRE = regexp.MustCompile(`^(?:([^@/]+)@)?([^:/]+):(.+)$`)
 //   - SCP-form `[user@]host:path` is rewritten to `host/path`.
 //   - URL schemes (`https://`, `http://`, `ssh://`, `git://`) are
 //     stripped. User-info on URL-form remotes is stripped too —
-//     authentication doesn't define identity.
+//     authentication is independent of repository identity.
 //   - Host is lowercased. Path case is preserved (GitHub paths are
 //     case-insensitive in routing but case-sensitive on display, and
 //     `foo/Rag` is the same repo as `foo/rag`; we preserve the

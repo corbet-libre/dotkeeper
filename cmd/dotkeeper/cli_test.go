@@ -4,10 +4,32 @@
 package main
 
 import (
+	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
+
+var testBinary struct {
+	once sync.Once
+	dir  string
+	path string
+	err  error
+}
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if testBinary.dir != "" {
+		if err := os.RemoveAll(testBinary.dir); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			code = 1
+		}
+	}
+	os.Exit(code)
+}
 
 // CLI smoke tests verify that the binary handles common invocations
 // correctly. These catch cobra wiring mistakes, missing subcommands,
@@ -20,14 +42,25 @@ import (
 
 func buildTestBinary(t *testing.T) string {
 	t.Helper()
-	tmp := t.TempDir()
-	binary := tmp + "/dotkeeper"
-	build := exec.Command("go", "build", "-tags", "noassets", "-o", binary, "./cmd/dotkeeper")
-	build.Dir = findRepoRoot(t)
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build failed: %v\n%s", err, out)
+	// The executable is immutable; fixtures and configuration remain per-test.
+	// Build lazily so unit-only selections do not compile the CLI at all.
+	root := findRepoRoot(t)
+	testBinary.once.Do(func() {
+		testBinary.dir, testBinary.err = os.MkdirTemp("", "dotkeeper-test-binary-")
+		if testBinary.err != nil {
+			return
+		}
+		testBinary.path = filepath.Join(testBinary.dir, "dotkeeper")
+		build := exec.Command("go", "build", "-tags", "noassets", "-o", testBinary.path, "./cmd/dotkeeper")
+		build.Dir = root
+		if out, err := build.CombinedOutput(); err != nil {
+			testBinary.err = fmt.Errorf("build failed: %w\n%s", err, out)
+		}
+	})
+	if testBinary.err != nil {
+		t.Fatal(testBinary.err)
 	}
-	return binary
+	return testBinary.path
 }
 
 func runDotkeeper(t *testing.T, binary, tmp string, args ...string) (string, int) {

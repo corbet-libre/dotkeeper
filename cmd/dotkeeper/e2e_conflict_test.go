@@ -21,12 +21,7 @@ import (
 func setupConflictHarness(t *testing.T) (binary, tmp, repo string) {
 	t.Helper()
 	tmp = t.TempDir()
-	binary = filepath.Join(tmp, "dotkeeper")
-	build := exec.Command("go", "build", "-tags", "noassets", "-o", binary, "./cmd/dotkeeper")
-	build.Dir = findRepoRoot(t)
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build failed: %v\n%s", err, out)
-	}
+	binary = buildTestBinary(t)
 
 	// init dotkeeper — ignore exit code (Syncthing may fail to start
 	// under CI; the config file is what we actually need).
