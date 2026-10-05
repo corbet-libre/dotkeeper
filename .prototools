@@ -1,0 +1,2 @@
+# proto toolchain pins (cmnp pilot). The go version mirrors go.mod.
+go = "1.26.6"

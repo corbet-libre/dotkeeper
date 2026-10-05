@@ -1,0 +1,14 @@
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+projects:
+  dotkeeper: '.'
+
+vcs:
+  client: 'git'
+  defaultBranch: 'main'
+
+remote:
+  # Permanent shared bazel-remote (namespace ci); ClusterIP because the Crow agent uses hostNetwork.
+  host: 'grpc://10.42.64.241:9092'
+  cache:
+    compression: 'zstd'

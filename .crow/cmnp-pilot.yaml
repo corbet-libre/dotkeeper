@@ -1,0 +1,55 @@
+# cmnp pilot: dotkeeper vet, test and build through moon + proto on the Crow local backend.
+# moon, proto and git come from the host Nix store; the Go toolchain comes from proto (.prototools).
+# Persistent state lives only under /workspaces/cmnp-pilot/$CMNP_TAG and /caches/go/cmnp-pilot/$CMNP_TAG.
+when:
+  - event: manual
+labels:
+  backend: local
+variables:
+  # Namespace of the persistent dirs; a new tag is a cold start.
+  CMNP_TAG: {default: "r1"}
+  # "" keeps everything; "moon" deletes the local moon cache; "all" also deletes the Go caches and proto home.
+  CMNP_RESET: {default: ""}
+  # Optional: moon run targets.
+  CMNP_TARGETS: {default: ":vet :test :build"}
+  # Log level for proto and moon (info, debug, trace).
+  CMNP_LOG: {default: "info"}
+steps:
+  - name: cmnp
+    image: bash
+    commands:
+      - |
+        set -eu
+        T0=$(date +%s)
+        stamp() { echo "CMNP-TIME $1 $(( $(date +%s) - T0 ))s"; }
+        WS="/workspaces/cmnp-pilot/$${CMNP_TAG}"
+        GC="/caches/go/cmnp-pilot/$${CMNP_TAG}"
+        case "$${CMNP_RESET}" in
+          all) chmod -R u+w "$WS" "$GC" 2>/dev/null || true; rm -rf "$WS" "$GC" ;;
+          moon) rm -rf "$WS/moon-cache" ;;
+        esac
+        mkdir -p "$WS/moon-cache/hashes" "$WS/moon-cache/outputs" "$WS/moon-home" "$WS/proto" "$GC/mod" "$GC/build"
+        # moon keeps its local cache in .moon/cache of the workspace. Persist only the hash manifests and
+        # output archives: moon's other state there (graphs, run state) holds absolute workspace paths,
+        # and a reused one points at the previous run's deleted checkout (ENOENT when executing go).
+        rm -rf .moon/cache && mkdir -p .moon/cache && ln -s "$WS/moon-cache/hashes" .moon/cache/hashes && ln -s "$WS/moon-cache/outputs" .moon/cache/outputs
+        # moon, proto and git from the host Nix store.
+        for p in $(nix build --no-link --print-out-paths nixpkgs#moon nixpkgs#proto nixpkgs#git); do PATH="$p/bin:$PATH"; done
+        export PATH
+        stamp nix-tools
+        # Only proto/bin goes on PATH; the proto shims need a proto binary under PROTO_HOME.
+        export PROTO_HOME="$WS/proto" MOON_HOME="$WS/moon-home"
+        export PATH="$PROTO_HOME/bin:$PATH"
+        export GOMODCACHE="$GC/mod" GOCACHE="$GC/build" GOTOOLCHAIN=local CGO_ENABLED=0
+        # The dotkeeper tests commit in temporary repositories and need an identity (HOME is per-workflow).
+        git config --global user.name CI
+        git config --global user.email ci@dotkeeper.dev
+        moon --version; proto --version; git --version
+        proto --log $${CMNP_LOG} install
+        stamp proto-install
+        go version
+        set +e
+        moon --log $${CMNP_LOG} run $${CMNP_TARGETS} --summary detailed
+        rc=$?
+        stamp moon-run
+        exit $rc
