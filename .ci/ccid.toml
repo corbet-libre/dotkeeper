@@ -14,3 +14,22 @@ commands = [["make", "build"]]
 [checks.vet]
 kind = "commands"
 commands = [["go", "vet", "-tags", "noassets", "./..."]]
+
+[checks.verify]
+kind = "commands"
+commands = [["bash", ".ci/verify.sh"]]
+cache_tools = [["go", "version"], ["gofmt", "-l", "."]]
+cache_env = ["GOFLAGS", "CGO_ENABLED", "DK_PERF_GATE"]
+
+[checks.vuln]
+kind = "commands"
+commands = [["bash", ".ci/vuln.sh"]]
+
+[render]
+tool_revision = "81ebac8e86e20bc93b69d5e912bbcb0c0d036d58"
+
+[jobs.verify]
+scheduler = "crow"
+checks = ["test", "build", "vet", "verify", "vuln"]
+workflow = "repository-jobs"
+command = ["bash", ".ci/run-cached.sh"]
