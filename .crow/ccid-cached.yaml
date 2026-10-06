@@ -21,7 +21,7 @@ steps:
   - name: ccid-cached
     image: bash
     environment:
-      CCID_REVISION: '50f2369c82d6927f680459c961cfdfba519a4e8f'
+      CCID_REVISION: 'e1a99610b0f69274b728c0f96e813351baaaac86'
     commands:
       - |
         set -eu

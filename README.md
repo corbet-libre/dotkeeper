@@ -105,6 +105,9 @@ cd dotkeeper
 make build && make install
 ```
 
+When built from a Git checkout, `make build` embeds the version and commit in
+the binary so its source revision can be identified.
+
 Or download a pre-built binary from [Releases](https://github.com/corbet-foss/dotkeeper/releases).
 
 > **Why `make build` and not `go build ./...`?**

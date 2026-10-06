@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Julian Corbet
 // SPDX-License-Identifier: LGPL-3.0-only WITH LGPL-3.0-linking-exception
 
-// dotkeeper — P2P repo sync with git history.
+// dotkeeper synchronizes repositories peer to peer while preserving Git history.
 package main
 
 import (
