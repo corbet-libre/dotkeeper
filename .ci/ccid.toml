@@ -26,7 +26,7 @@ kind = "commands"
 commands = [["bash", ".ci/vuln.sh"]]
 
 [render]
-tool_revision = "81ebac8e86e20bc93b69d5e912bbcb0c0d036d58"
+tool_revision = "4d9e4280e3c9ad8db2e3263ed61301d1c8c7dcb9"
 
 [jobs.verify]
 scheduler = "crow"
