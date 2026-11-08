@@ -8,9 +8,9 @@ Contributions remain available under LGPL-3.0-only WITH LGPL-3.0-linking-excepti
 version 1.0 of the organization-wide [Individual Contributor License Agreement][icla]. Do not
 contribute material unless you have the right to grant its terms.
 
-> I have read and agree to version 1.0 of the Individual Contributor License Agreement at https://github.com/corbet-foss/.github/blob/cla-v1.0/CLA.md.
+> I have read and agree to version 1.0 of the Individual Contributor License Agreement at https://git.corbet.ch/corbet-legal/cla/src/tag/cla-v1.0/CLA.md.
 
-[icla]: https://github.com/corbet-foss/.github/blob/cla-v1.0/CLA.md
+[icla]: https://git.corbet.ch/corbet-legal/cla/src/tag/cla-v1.0/CLA.md
 
 ## Development
 

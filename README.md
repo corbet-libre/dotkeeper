@@ -341,6 +341,6 @@ This program is free software: you can redistribute it and/or modify it under th
 
 See [LICENSE](LICENSE) and [LICENSE.md](LICENSE.md) for the full text.
 
-Contributors agree to version 1.0 of the [Individual Contributor License Agreement](https://github.com/corbet-foss/.github/blob/cla-v1.0/CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributors agree to version 1.0 of the [Individual Contributor License Agreement](https://git.corbet.ch/corbet-legal/cla/src/tag/cla-v1.0/CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Syncthing (embedded) is licensed under the Mozilla Public License 2.0.
