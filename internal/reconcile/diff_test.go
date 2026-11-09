@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 func TestDiff(t *testing.T) {

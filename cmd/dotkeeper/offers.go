@@ -9,9 +9,9 @@ import (
 	"sort"
 	"text/tabwriter"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
-	"github.com/corbet-foss/dotkeeper/internal/subscribe"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/subscribe"
 	"github.com/spf13/cobra"
 )
 

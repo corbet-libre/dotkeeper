@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // configCache memoizes parsed TOML config values across reconcile ticks. The

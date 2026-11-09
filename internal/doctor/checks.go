@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/conflict"
-	"github.com/corbet-foss/dotkeeper/internal/discovery"
-	"github.com/corbet-foss/dotkeeper/internal/procnice"
-	"github.com/corbet-foss/dotkeeper/internal/service"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/conflict"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/discovery"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/procnice"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/service"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 // STClient is the subset of stclient.Client the doctor checks depend on.

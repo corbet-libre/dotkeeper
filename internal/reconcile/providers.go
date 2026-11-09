@@ -23,9 +23,9 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/procnice"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/procnice"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 // NewDesiredProvider returns a DesiredProvider that reads machine.toml from

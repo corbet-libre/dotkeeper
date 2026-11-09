@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/transport"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/transport"
 )
 
 func mkdirAll(dir string, perm uint32) error { return os.MkdirAll(dir, os.FileMode(perm)) }

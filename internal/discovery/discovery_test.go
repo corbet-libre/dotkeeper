@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // TestWalkScanRootStopsAtRepoRoot asserts the canonical walk behaviour:

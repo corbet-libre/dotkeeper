@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/reconcile"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/reconcile"
 )
 
 // stubReconciler is an in-process stand-in for reconcile.Reconciler that records

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/transport"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/transport"
 )
 
 // stubRecorder implements Recorder with controllable model state +

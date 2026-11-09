@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // TestParseGitInterval exhaustively covers the keyword aliases and the

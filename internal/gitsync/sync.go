@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/procnice"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/procnice"
 )
 
 // SyncRepo pulls, auto-commits, and pushes a single git repo.

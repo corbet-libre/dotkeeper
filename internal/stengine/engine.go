@@ -20,7 +20,7 @@ import (
 	"github.com/syncthing/syncthing/lib/svcutil"
 	stlib "github.com/syncthing/syncthing/lib/syncthing"
 
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 
 	suture "github.com/thejerf/suture/v4"
 )

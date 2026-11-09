@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 // presenceQuerier is the narrow seam the peer-presence tracker

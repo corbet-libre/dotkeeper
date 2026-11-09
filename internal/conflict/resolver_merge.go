@@ -13,7 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // textDetectionWindow is the number of leading bytes scanned for NUL to

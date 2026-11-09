@@ -48,7 +48,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/transport"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/transport"
 )
 
 const (

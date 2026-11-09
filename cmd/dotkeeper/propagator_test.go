@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/transport"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/transport"
 )
 
 // Tests for the v1.0 daemon-side propagator wiring in main.go.

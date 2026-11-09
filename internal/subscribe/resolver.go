@@ -16,7 +16,7 @@
 package subscribe
 
 import (
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // Offer is one folder offered by one peer. The resolver's caller

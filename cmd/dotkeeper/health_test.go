@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // Tests for `dotkeeper health`. Each one isolates XDG state so

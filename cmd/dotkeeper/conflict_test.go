@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // TestDeviceShortToHostnameV5 covers the mapping from the 7-char short

@@ -8,7 +8,7 @@ package service
 import (
 	"testing"
 
-	"github.com/corbet-foss/dotkeeper/internal/testutil"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/testutil"
 )
 
 // Golden file tests snapshot the exact output of service unit generation.

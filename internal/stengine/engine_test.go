@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/corbet-foss/dotkeeper/internal/testutil"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/testutil"
 )
 
 // TestSetupCreatesDirectories verifies that Setup creates the config

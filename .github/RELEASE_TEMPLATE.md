@@ -39,7 +39,7 @@ brew install dotkeeper
 
 **From source / binary:** download the archive for your platform below, or:
 ```bash
-go install -tags noassets github.com/corbet-foss/dotkeeper/cmd/dotkeeper@v0.0.0
+go install -tags noassets git.corbet.ch/corbet-libre/dotkeeper/cmd/dotkeeper@v0.0.0
 ```
 (replace `v0.0.0` with this release tag)
 

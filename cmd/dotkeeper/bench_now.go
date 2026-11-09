@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"text/tabwriter"
 
-	"github.com/corbet-foss/dotkeeper/internal/benchmarker"
-	"github.com/corbet-foss/dotkeeper/internal/transport"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/benchmarker"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/transport"
 	"github.com/spf13/cobra"
 )
 

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // TestE2EReconcileAddsRepoToSyncthing verifies the end-to-end reconcile path:

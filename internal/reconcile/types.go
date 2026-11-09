@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 // Desired represents the declarative configuration for this machine: what

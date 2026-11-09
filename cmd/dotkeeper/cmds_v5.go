@@ -23,12 +23,12 @@ import (
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"
 
-	"github.com/corbet-foss/dotkeeper/internal/activity"
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/gitident"
-	"github.com/corbet-foss/dotkeeper/internal/reconcile"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
-	"github.com/corbet-foss/dotkeeper/internal/watchhealth"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/activity"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/gitident"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/reconcile"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/watchhealth"
 )
 
 // reconcilerIface is the narrow surface startReconcileLoop needs from a

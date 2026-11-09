@@ -6,7 +6,7 @@ package subscribe
 import (
 	"testing"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
 )
 
 func TestResolveAcceptsMatchingOffer(t *testing.T) {

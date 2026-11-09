@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/conflict"
-	"github.com/corbet-foss/dotkeeper/internal/service"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/conflict"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/service"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 // --- Fakes ------------------------------------------------------------

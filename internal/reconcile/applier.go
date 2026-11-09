@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/corbet-foss/dotkeeper/internal/config"
-	"github.com/corbet-foss/dotkeeper/internal/procnice"
-	"github.com/corbet-foss/dotkeeper/internal/stclient"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/config"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/procnice"
+	"git.corbet.ch/corbet-libre/dotkeeper/internal/stclient"
 )
 
 // SyncthingClient is the subset of the Syncthing REST API required by

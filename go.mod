@@ -1,4 +1,4 @@
-module github.com/corbet-foss/dotkeeper
+module git.corbet.ch/corbet-libre/dotkeeper
 
 go 1.26.6
 

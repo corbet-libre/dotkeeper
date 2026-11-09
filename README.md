@@ -118,7 +118,7 @@ Or download a pre-built binary from [Releases](https://github.com/corbet-foss/do
 > ```bash
 > go build  -tags noassets ./cmd/dotkeeper        # build the daemon
 > go test   -tags noassets ./...                  # run the test suite
-> go install -tags noassets github.com/corbet-foss/dotkeeper/cmd/dotkeeper@latest
+> go install -tags noassets git.corbet.ch/corbet-libre/dotkeeper/cmd/dotkeeper@latest
 > ```
 >
 > The `Makefile`, `Dockerfile`, CI workflows, and `release.yml` all set
