@@ -29,7 +29,7 @@ commands = [["bash", ".ci/vuln.sh"]]
 render_schema = 2
 [jobs.verify]
 scheduler = "forgejo"
-runs_on = "heavy"
+runs_on = "linux"
 checks = ["test", "build", "vet", "verify", "vuln"]
 workflow = "ci"
 command = ["bash", ".ci/run-cached.sh"]
