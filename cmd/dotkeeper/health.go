@@ -107,7 +107,7 @@ Exit codes:
 				// runHealthWatch suppresses the ANSI clear-screen
 				// sequence that would otherwise corrupt the JSON
 				// stream between renders.
-				var w io.Writer = out
+				w := out
 				if jsonOut {
 					w = &jsonNoClearWriter{Writer: out}
 				}
