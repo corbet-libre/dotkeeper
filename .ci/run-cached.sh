@@ -59,12 +59,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/toolchain-lock.sh"
 toolchain_ensure
 export GOTOOLCHAIN=local
 export CCID_SOURCE_REVISION="$CI_COMMIT_SHA"
-# Exact Go from .prototools via proto (go.mod declares 1.26.6).
+# Exact Go from .prototools via proto (go.mod declares 1.26.11).
 # Guarded install only: never replaces a working exact compiler, and no
 # go.mod/GOTOOLCHAIN lowering. Fails loudly if proto cannot supply it.
 go_version="$(go version 2>/dev/null || true)"
-if [[ "$go_version" != *"go1.26.6"* ]]; then
-  proto install go 1.26.6
+if [[ "$go_version" != *"go1.26.11"* ]]; then
+  proto install go 1.26.11
 fi
 go version
 "$CCID_BIN" render --repo "$PWD" --check
