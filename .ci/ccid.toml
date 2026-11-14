@@ -33,4 +33,3 @@ runs_on = "linux"
 checks = ["test", "build", "vet", "verify", "vuln"]
 workflow = "ci"
 command = ["bash", ".ci/run-cached.sh"]
-events = ["manual"]
