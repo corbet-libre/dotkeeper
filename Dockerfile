@@ -15,7 +15,7 @@
 #     ghcr.io/corbet-foss/dotkeeper start
 
 # --- Build stage ---
-FROM golang:1.26.6-alpine@sha256:3889b425f035be855a72fb4755265311293b6d414521f0a519d819df32222d83 AS build
+FROM golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb AS build
 
 RUN apk add --no-cache git
 

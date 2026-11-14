@@ -5,10 +5,10 @@ set -euo pipefail
 : "${CI_COMMIT_SHA:?Missing verified source revision}"
 : "${CI_REPOSITORY_URL:?Missing canonical repository identity}"
 : "${CHECKS:?Missing declared check selection}"
-if [ "$CHECKS" != "test,build,vet,verify,vuln" ]; then
-  echo "CHECKS must be exactly 'test,build,vet,verify,vuln', got: $CHECKS" >&2
-  exit 2
-fi
+case "$CHECKS" in
+  "test,build,vet,verify,vuln"|perf) ;;
+  *) echo "CHECKS must be exactly 'test,build,vet,verify,vuln' or 'perf', got: $CHECKS" >&2; exit 2 ;;
+esac
 # Guard order is the manifest/runtime contract (ccid.toml checks + jobs.json
 # verify checks list test,build,vet,verify,vuln in this order); vuln stays.
 cache_root=${CI_CACHE_ROOT:-${CARGO_HOME:-}}

@@ -25,6 +25,13 @@ cache_env = ["GOFLAGS", "CGO_ENABLED", "DK_PERF_GATE"]
 kind = "commands"
 commands = [["bash", ".ci/vuln.sh"]]
 
+# Wall-clock budgets measure a quiet machine: on a shared runner they flake, so they run by hand
+# and before a release (job perf), never per push. The budgets are unchanged.
+[checks.perf]
+kind = "commands"
+cache = false
+commands = [["env", "DK_PERF_GATE=1", "go", "test", "-tags", "noassets", "-run", "TestPerfBudgets", "./internal/reconcile/"]]
+
 [render]
 render_schema = 2
 [jobs.verify]
@@ -33,3 +40,11 @@ runs_on = "linux"
 checks = ["test", "build", "vet", "verify", "vuln"]
 workflow = "ci"
 command = ["bash", ".ci/run-cached.sh"]
+
+[jobs.perf]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["perf"]
+workflow = "heavy"
+command = ["bash", ".ci/run-cached.sh"]
+events = ["manual"]

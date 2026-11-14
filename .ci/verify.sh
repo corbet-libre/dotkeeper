@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ports the lint, cross-compile, perf-budget and fuzz-smoke CI jobs.
+# Ports the lint, cross-compile, fuzz-smoke (the perf-budget gate is the manual perf job) CI jobs.
 # govulncheck lives in .ci/vuln.sh (live network advisory DB: always fresh,
 # never cached). Multipeer (Docker Compose) is platform-only, not ported.
 set -euo pipefail
@@ -28,9 +28,6 @@ echo "--- cross-compile sanity (CI verbatim, CGO off)"
 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -tags noassets ./cmd/dotkeeper
 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags noassets ./cmd/dotkeeper
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags noassets ./cmd/dotkeeper
-
-echo "--- perf-budget gate (CI verbatim)"
-DK_PERF_GATE=1 go test -tags noassets -run TestPerfBudgets ./internal/reconcile/
 
 echo "--- fuzz smoke (CI verbatim loop, 30s per target)"
 set -u
