@@ -1,9 +1,5 @@
 # dotkeeper
 
-[![Release](https://img.shields.io/github/v/release/corbet-foss/dotkeeper?sort=semver&logo=github)](https://github.com/corbet-foss/dotkeeper/releases/latest)
-[![CI](https://github.com/corbet-foss/dotkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corbet-foss/dotkeeper/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/corbet-foss/dotkeeper)](LICENSE)
-[![Go Reference](https://pkg.go.dev/badge/github.com/corbet-foss/dotkeeper.svg)](https://pkg.go.dev/github.com/corbet-foss/dotkeeper)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/12584/badge)](https://www.bestpractices.dev/projects/12584)
 [![Built with Syncthing](https://img.shields.io/badge/built%20with-Syncthing-6eabe0?logo=syncthing&logoColor=white)](https://syncthing.net/)
 

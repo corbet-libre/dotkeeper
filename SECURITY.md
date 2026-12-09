@@ -9,15 +9,10 @@
 
 ## Reporting a Vulnerability
 
-**Do not open a public GitHub issue for security vulnerabilities.**
+**Do not open a public issue for security vulnerabilities.**
 
-Use GitHub's private security advisory channel:
-
-> **[Report a vulnerability](https://github.com/corbet-foss/dotkeeper/security/advisories/new)**
-
-The form encrypts the report end-to-end, gives the maintainer a private workspace
-to coordinate a fix with you, and supports issuing a CVE on disclosure. Please
-include:
+Send a private report as a direct message on the maintainer's
+[LinkedIn profile](https://www.linkedin.com/in/julian-corbet). Please include:
 
 - A description of the vulnerability
 - Steps to reproduce
@@ -28,9 +23,6 @@ You should receive an acknowledgement within 48 hours.
 
 With the reporter's consent, we credit vulnerability reporters in the
 relevant CHANGELOG entry. Reporters may remain anonymous if they prefer.
-
-If GitHub Security Advisories is unavailable to you, contact the maintainer
-through the [GitHub profile](https://github.com/julian-corbet).
 
 ## Scope
 

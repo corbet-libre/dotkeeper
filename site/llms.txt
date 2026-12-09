@@ -21,4 +21,3 @@ dotkeeper is an end-user command-line application, not a Go library API. Start w
 
 - [Changelog](https://git.corbet.ch/corbet-libre/dotkeeper/raw/branch/main/CHANGELOG.md): Versioned user-visible, packaging, and security changes.
 - [Releases](https://git.corbet.ch/corbet-libre/dotkeeper/releases): Versioned source tags and downloadable artifacts.
-- [Go package index](https://pkg.go.dev/github.com/corbet-foss/dotkeeper): Module and package documentation generated from the source tree.
