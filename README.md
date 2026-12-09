@@ -100,12 +100,12 @@ brew install dotkeeper
 **From source — use `make`, not `go build` directly:**
 
 ```bash
-git clone https://github.com/corbet-foss/dotkeeper.git
+git clone https://git.corbet.ch/corbet-libre/dotkeeper.git
 cd dotkeeper
 make build && make install
 ```
 
-Or download a pre-built binary from [Releases](https://github.com/corbet-foss/dotkeeper/releases).
+Or download a pre-built binary from [Releases](https://git.corbet.ch/corbet-libre/dotkeeper/releases).
 
 > **Why `make build` and not `go build ./...`?**
 >

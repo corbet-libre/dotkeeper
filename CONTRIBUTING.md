@@ -140,7 +140,7 @@ The "bad" version leaks first-person narrative, speculates about a future bump, 
 
 ### Bug reports
 
-Open a GitHub issue at <https://github.com/corbet-foss/dotkeeper/issues>. Include:
+Open an issue at <https://git.corbet.ch/corbet-libre/dotkeeper/issues>. Include:
 
 - What you expected to happen
 - What actually happened
